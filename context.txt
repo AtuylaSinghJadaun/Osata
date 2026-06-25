@@ -1,0 +1,54 @@
+PROJECT OVERVIEW: OSATA LUXURY E-COMMERCE
+=========================================
+This is a Next.js (App Router) luxury e-commerce frontend for "OSATA", a premium Indian perfume and apparel brand.
+
+CURRENT PHASE: Phase 1 (UI-First)
+The focus is on a cinematic, premium frontend experience (framer-motion, GSAP). All business logic (products, cart, auth) is currently mocked via a Service Abstraction Layer. This decoupling ensures the app is ready for real backend integration in Phase 2.
+
+TECH STACK
+----------
+- Framework: Next.js 16 (App Router)
+- Styling: Tailwind CSS v4
+- Animations: Framer Motion (for layout/UI transitions), GSAP (for scroll-tied pinning), Native Canvas (for high-perf image sequences)
+- Icons: Lucide React
+
+FILE STRUCTURE & ARCHITECTURE
+-----------------------------
+/src/app
+  /page.tsx - Cinematic Homepage featuring a canvas-based scroll image sequence and GSAP pinned carousel.
+  /products/page.tsx - Collection page with a sticky full-width filter bar and animated grid.
+  /products/[slug]/page.tsx - Premium Product Detail Page (PDP) with quantity selectors, image/fallback handling, and Similar Products.
+
+/src/components
+  /layout
+    Header.tsx - Global navbar (hidden during homepage hero sequence, visible unconditionally elsewhere via usePathname).
+    Footer.tsx - Global footer.
+  /home
+    ScrollSequenceAnimation.tsx - Core cinematic homepage hero. Canvas-based frame-by-frame animation tied to scroll progress.
+    HorizontalCarousel.tsx - GSAP ScrollTrigger pinned section for featured fragrances.
+    CtaSection.tsx - Typographic transition block.
+  /products
+    ProductCard.tsx - Displays product. Features a highly aesthetic monogram fallback UI if the product image is missing.
+    FilterBar.tsx - Minimal sticky tab bar for Collection page filtering.
+    ProductGallery.tsx - Image gallery for PDP.
+    SimilarProducts.tsx - Curated related products component.
+
+/src/lib/services (THE MOCK LAYER - PHASE 2 READINESS)
+  ProductService.ts - Mocks fetching products. Includes a predefined catalog (rawData) of Fragrances and Apparels. Also contains `getProductAbbr` for generating 2-letter monograms for missing images.
+  CartService.ts - Mocked local cart logic (used via CartContext).
+  AuthService.ts - Mocked auth logic (used via AuthContext).
+
+/src/lib/context
+  CartContext.tsx - Global state for the shopping cart.
+  AuthContext.tsx - Global state for user authentication.
+
+/public
+  /products - Directory intended for product images (e.g., `SENSE.png`). In Phase 1, if an image is missing, the aesthetic monogram fallback in `ProductCard` handles it.
+  /hero-sequence - Directory containing the 112 frame sequence (0001.webp to 0112.webp) for the homepage hero animation.
+
+PHASE 2 READINESS (CRITICAL INFO FOR AI MODELS)
+-----------------------------------------------
+This project was strictly architected to be "Phase 2 ready".
+1. Service Layer Abstraction: UI components NEVER fetch data or handle raw state directly. They call `ProductService.getAllProducts()`, `ProductService.getProductBySlug()`, etc. In Phase 2, you only need to swap the implementation inside `/src/lib/services/ProductService.ts` to fetch from a real database/CMS (like Supabase, Sanity, or Stripe) without touching any UI components.
+2. Context Providers: Cart and Auth state are managed globally. Swapping local state for a real backend (e.g., NextAuth, Stripe Cart) will only require changes inside the Context providers.
+3. Image Loading: `ProductService.getProductImage()` handles image path resolution. In Phase 2, this can easily be swapped to return CDN URLs. If an image fails to load, `ProductCard.tsx` has a built-in UI fallback that relies on `ProductService.getProductAbbr()`.
