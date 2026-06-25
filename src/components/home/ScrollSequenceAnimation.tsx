@@ -7,9 +7,10 @@ interface ScrollSequenceProps {
   sequencePath: string;
   frameCount: number;
   filenamePattern: string; // e.g., "ezgif-frame-{index}.png"
+  onLoaded?: () => void;
 }
 
-export default function ScrollSequenceAnimation({ sequencePath, frameCount, filenamePattern }: ScrollSequenceProps) {
+export default function ScrollSequenceAnimation({ sequencePath, frameCount, filenamePattern, onLoaded }: ScrollSequenceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [images, setImages] = useState<HTMLImageElement[]>([]);
@@ -40,10 +41,11 @@ export default function ScrollSequenceAnimation({ sequencePath, frameCount, file
         });
       }
       setImages(loadedImages);
+      onLoaded?.();
     };
 
     loadImages();
-  }, [sequencePath, frameCount, filenamePattern]);
+  }, [sequencePath, frameCount, filenamePattern, onLoaded]);
 
   useEffect(() => {
     if (images.length === 0) return;
@@ -101,6 +103,9 @@ export default function ScrollSequenceAnimation({ sequencePath, frameCount, file
     // id="hero-section" — the Header's IntersectionObserver watches this element
     <div id="hero-section" ref={containerRef} className="h-[300vh] relative w-full bg-background">
       <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
+        {/* Left & right edge faders — softens the borders of the sequence image */}
+        <div className="absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-background via-background/60 to-transparent pointer-events-none z-[5]" />
+        <div className="absolute inset-y-0 right-0 w-1/4 bg-gradient-to-l from-background via-background/60 to-transparent pointer-events-none z-[5]" />
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
         {/* Title fades out as the scroll progresses */}

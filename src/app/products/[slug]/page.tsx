@@ -16,6 +16,7 @@ export default function ProductDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"description" | "details">("description");
   const [addedToCart, setAddedToCart] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const { addItem, items, updateQuantity, removeItem } = useCart();
 
   // Find this product in the cart
@@ -78,6 +79,18 @@ export default function ProductDetailPage() {
 
   const imageSrc = ProductService.getProductImage(product.name);
   const isFragrance = product.category === "FRAGRANCES";
+  const abbr = ProductService.getProductAbbr(product.name);
+  const gradient = (() => {
+    const palettes = [
+      "from-[#1a1206] via-[#0d0d0d] to-[#0a0a0a]",
+      "from-[#0e1a12] via-[#0d0d0d] to-[#0a0a0a]",
+      "from-[#0f0f1a] via-[#0d0d0d] to-[#0a0a0a]",
+      "from-[#1a100e] via-[#0d0d0d] to-[#0a0a0a]",
+      "from-[#121212] via-[#111] to-[#0a0a0a]",
+    ];
+    const idx = (abbr.charCodeAt(0) + abbr.charCodeAt(1)) % palettes.length;
+    return palettes[idx];
+  })();
 
   return (
     <div className="min-h-screen bg-background">
@@ -115,12 +128,40 @@ export default function ProductDetailPage() {
                 className="absolute inset-0 opacity-5"
                 style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '28px 28px' }}
               />
-              <img
-                src={imageSrc}
-                alt={product.name}
-                className="absolute inset-0 w-full h-full object-contain p-10 drop-shadow-2xl"
-                onError={(e) => { (e.target as HTMLImageElement).style.opacity = '0'; }}
-              />
+
+              {!imgFailed ? (
+                <img
+                  src={imageSrc}
+                  alt={product.name}
+                  className="absolute inset-0 w-full h-full object-contain p-10 drop-shadow-2xl"
+                  onError={() => setImgFailed(true)}
+                />
+              ) : (
+                /* ── Aesthetic Fallback (same as ProductCard) ── */
+                <div className={`w-full h-full bg-gradient-to-br ${gradient} flex flex-col items-center justify-center gap-3`}>
+                  {/* Subtle dot grid texture */}
+                  <div
+                    className="absolute inset-0 opacity-[0.04]"
+                    style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "22px 22px" }}
+                  />
+                  {/* Corner lines — top left */}
+                  <div className="absolute top-5 left-5 w-6 h-6 border-t border-l border-gold-500/30" />
+                  {/* Corner lines — bottom right */}
+                  <div className="absolute bottom-5 right-5 w-6 h-6 border-b border-r border-gold-500/30" />
+
+                  {/* The two-letter monogram */}
+                  <span className="relative z-10 font-serif text-5xl tracking-widest text-white/80 select-none">
+                    {abbr}
+                  </span>
+                  {/* Thin gold rule */}
+                  <div className="relative z-10 w-8 h-px bg-gold-500/50" />
+                  {/* Category micro-label */}
+                  <span className="relative z-10 text-[9px] tracking-[0.35em] text-white/25 uppercase">
+                    {product.category === "FRAGRANCES" ? "Fragrance" : "Article"}
+                  </span>
+                </div>
+              )}
+
               {/* Gold shimmer gradient */}
               <div className="absolute inset-0 bg-gradient-to-tr from-gold-500/5 via-transparent to-transparent pointer-events-none" />
 
@@ -137,7 +178,13 @@ export default function ProductDetailPage() {
                   key={i}
                   className={`w-16 h-20 bg-[#0d0d0d] border overflow-hidden rounded-sm cursor-pointer transition-colors ${i === 0 ? 'border-gold-500' : 'border-white/10 hover:border-white/30'}`}
                 >
-                  <img src={imageSrc} alt={product.name} className="w-full h-full object-contain p-2 opacity-70" onError={(e) => { (e.target as HTMLImageElement).style.opacity = '0'; }} />
+                  {!imgFailed ? (
+                    <img src={imageSrc} alt={product.name} className="w-full h-full object-contain p-2 opacity-70" onError={() => setImgFailed(true)} />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <span className="font-serif text-lg tracking-widest text-white/40">{abbr}</span>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
