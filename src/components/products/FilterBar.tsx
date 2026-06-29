@@ -13,7 +13,7 @@ const categories = ["ALL", "FRAGRANCES", "APPARELS"] as const;
 
 export default function FilterBar({ activeCategory, setCategory }: FilterBarProps) {
   return (
-    <div className="sticky top-0 z-40 w-full bg-background/90 backdrop-blur-md border-b border-white/8">
+    <div className="w-full bg-background/90 border-b border-white/8">
       <div className="max-w-screen-2xl mx-auto px-6 flex gap-8 h-14 items-center">
         {categories.map((cat) => {
           const isActive = activeCategory === cat;

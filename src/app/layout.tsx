@@ -28,13 +28,26 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* Preload first 5 scroll sequence images for faster hero reveal */}
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-001.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-002.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-003.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-004.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-005.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-006.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-007.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-008.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-009.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/scroll-sequences/ezgif-frame-010.png" as="image" fetchPriority="high" />
+      </head>
       <body
         className={`${inter.variable} ${playfair.variable} antialiased`}
       >
         <AuthProvider>
           <CartProvider>
             <Header />
-            <main className="min-h-screen pt-20">
+            <main className="min-h-screen">
               {children}
             </main>
             <Footer />
